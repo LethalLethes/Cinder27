@@ -1,0 +1,41 @@
+# Security.framework Research Notes
+
+Status: initial triage only. No vulnerability reproduction or trust-policy modification is implemented.
+
+## Target
+
+- CVE: CVE-2026-112652
+- Apple component: Security
+- Apple advisory: iOS 27.2 / iPadOS 27.2, released 2026-10-26
+- Published impact: a malicious app may be able to bypass certificate validation
+- Published remediation summary: a logic issue was addressed with improved state management
+- Apple lists iPhone 11 and later among the affected product range.
+
+Primary source: https://support.apple.com/en-us/149230
+
+## What this does — and does not — establish
+
+The advisory describes certificate-validation behavior. It does not say that the issue bypasses application code-signing enforcement, CoreTrust, AMFI, or the installation policy used by TrollStore.
+
+Therefore, CVE-2026-112652 is a research lead, not evidence of TrollStore compatibility. No installation or persistence claim should be made until the relevant code-signing path is independently demonstrated.
+
+## Repository findings
+
+- The CVE appears in `IOS27.2-CVE-LIST.md`.
+- At the time of this note, there is no dedicated `CVE-2026-112652.*` proof-of-concept file and no corresponding entry in `Catalog.swift`.
+- The current `build-device.sh` computes the project root as the parent of the script directory and expects `Sources/`, `Resources/`, `seeds/`, `scripts/`, and `Info.plist` there. The repository currently has Swift sources at its top level and does not expose that expected layout. Build-path reconciliation is required before treating the script as a reproducible build.
+
+## Safe research plan
+
+1. Record the test device's exact iOS version and build number.
+2. Use public Security.framework APIs to collect baseline certificate-trust diagnostics with controlled test certificates.
+3. Compare behavior only across explicitly identified OS builds; retain logs and test inputs.
+4. Keep certificate validation enabled. Do not modify the system trust store or claim a bypass based only on a successful TLS connection.
+5. Separately investigate whether any demonstrated behavior reaches the code-signing path. Treat CoreTrust/AMFI as a distinct boundary.
+
+## Acceptance criteria
+
+- The tested OS build and device model are recorded.
+- The test is repeatable and reports its inputs, API result, and error/status details.
+- A certificate-trust result is not mislabelled as an application-signing bypass.
+- No TrollStore compatibility claim is made without independent evidence for the relevant code-signing mechanism.
