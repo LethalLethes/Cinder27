@@ -39,3 +39,17 @@ Therefore, CVE-2026-112652 is a research lead, not evidence of TrollStore compat
 - The test is repeatable and reports its inputs, API result, and error/status details.
 - A certificate-trust result is not mislabelled as an application-signing bypass.
 - No TrollStore compatibility claim is made without independent evidence for the relevant code-signing mechanism.
+
+
+## Implemented diagnostic module
+
+The `research/security-framework-triage` branch now includes `SecurityFrameworkDiagnostics.swift` and a catalog entry named `security.certificate-baseline`.
+
+The module performs two offline evaluations of a bundled, synthetic test chain for `cinder27.invalid`:
+
+- `systemAnchors`: expected to reject the test chain.
+- `explicitTestAnchor`: expected to accept the same chain when its test root is supplied only to that individual `SecTrust` object.
+
+Network certificate fetching is disabled. The module does not add certificates to the system keychain, install a configuration profile, change global trust settings, modify AMFI/CoreTrust, or attempt app installation. It is a baseline diagnostic, not a CVE-2026-112652 proof of concept.
+
+The module reports the OS version string, evaluation statuses, trust result codes, errors, and elapsed time. Run it on the target device and save the complete output. A matching baseline is not evidence that the CVE is present or absent; a separate, build-specific analysis is required.
