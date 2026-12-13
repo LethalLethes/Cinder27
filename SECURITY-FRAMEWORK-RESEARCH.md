@@ -53,3 +53,8 @@ The module performs two offline evaluations of a bundled, synthetic test chain f
 Network certificate fetching is disabled. The module does not add certificates to the system keychain, install a configuration profile, change global trust settings, modify AMFI/CoreTrust, or attempt app installation. It is a baseline diagnostic, not a CVE-2026-112652 proof of concept.
 
 The module reports the OS version string, evaluation statuses, trust result codes, errors, and elapsed time. Run it on the target device and save the complete output. A matching baseline is not evidence that the CVE is present or absent; a separate, build-specific analysis is required.
+
+
+## Patched-build gate
+
+The launch gate now routes iOS 27.2 and later to a diagnostics-only screen. It does not expose the legacy exploit modules on those builds. The diagnostics-only screen runs only `security.certificate-baseline`; iOS 17.0–27.1 retains the existing workbench path.
