@@ -58,3 +58,16 @@ The module reports the OS version string, evaluation statuses, trust result code
 ## Patched-build gate
 
 The launch gate now routes iOS 27.2 and later to a diagnostics-only screen. It does not expose the legacy exploit modules on those builds. The diagnostics-only screen runs only `security.certificate-baseline`; iOS 17.0–27.1 retains the existing workbench path.
+
+
+## Standalone device harness
+
+A minimal SwiftUI app is available under `SecurityBaselineDemo/`. It compiles only `SecurityFrameworkDiagnostics.swift` plus its own UI, so it does not depend on the flattened Cinder27 source tree or the legacy build scripts.
+
+On macOS with Xcode command-line tools:
+
+```sh
+bash SecurityBaselineDemo/build.sh
+```
+
+This produces `dist/SecurityFrameworkBaseline-unsigned.ipa`. It is unsigned and must be signed with a valid development certificate and matching provisioning profile before installation. The app itself performs only the offline trust baseline described above.
