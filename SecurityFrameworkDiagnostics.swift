@@ -1,6 +1,7 @@
 import Foundation
 import Security
 import UIKit
+import Darwin
 
 /// Read-only Security.framework trust diagnostics.
 ///
@@ -41,6 +42,8 @@ enum SecurityFrameworkDiagnostics {
     static func run() -> Report {
         let started = Date()
         let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
+        let kernelBuild = sysctlString("kern.osversion") ?? "unknown"
+        let hardware = sysctlString("hw.machine") ?? UIDevice.current.model
 
         guard
             let rootData = Data(base64Encoded: rootDERBase64),
@@ -53,7 +56,9 @@ enum SecurityFrameworkDiagnostics {
                 lines: [
                     "Security.framework certificate fixture parsing failed.",
                     "No trust evaluation was attempted.",
-                    "OS: \(osVersion)"
+                    "OS: \(osVersion)",
+                    "Kernel build: \(kernelBuild)",
+                    "Hardware: \(hardware)"
                 ],
                 evidence: ["fixture_parse=FAIL"]
             )
@@ -79,7 +84,8 @@ enum SecurityFrameworkDiagnostics {
         let lines = [
             "Test: local certificate-chain baseline (not a CVE reproducer)",
             "OS: \(osVersion)",
-            "Device class: \(UIDevice.current.model)",
+            "Kernel build: \(kernelBuild)",
+            "Hardware: \(hardware)",
             "Hostname policy: \(hostname)",
             "Network certificate fetching: disabled",
             "",
@@ -104,9 +110,26 @@ enum SecurityFrameworkDiagnostics {
                 "explicitTestAnchor.accepted=\(explicit.accepted.map { String(describing: $0) } ?? "nil")",
                 "explicitTestAnchor.anchorStatus=\(explicit.anchorStatus.map { String($0) } ?? "nil")",
                 "explicitTestAnchor.resultStatus=\(explicit.resultStatus.map { String($0) } ?? "nil")",
-                "baseline=\(passed ? "PASS" : "CHECK_REQUIRED")"
+                "baseline=\(passed ? "PASS" : "CHECK_REQUIRED")",
+                "kernelBuild=\(kernelBuild)",
+                "hardware=\(hardware)"
             ]
         )
+    }
+
+    private static func sysctlString(_ name: String) -> String? {
+        var size = 0
+        guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 1 else {
+            return nil
+        }
+
+        var bytes = [CChar](repeating: 0, count: size)
+        let status = bytes.withUnsafeMutableBufferPointer { buffer -> Int32 in
+            guard let base = buffer.baseAddress else { return -1 }
+            return sysctlbyname(name, base, &size, nil, 0)
+        }
+        guard status == 0 else { return nil }
+        return String(cString: bytes)
     }
 
     private static func evaluate(
