@@ -2,9 +2,8 @@ import SwiftUI
 
 // MARK: - Launch gate
 //
-// The tool is only meaningful below 27.2: every primitive here demonstrates a check Apple
-// added in 27.2. On 27.2+ nothing fires, so the honest behaviour is to say so and stop —
-// not to show a workbench full of buttons that can only fail.
+// The legacy exploit workbench is meaningful only below 27.2. On 27.2+ it stays hidden;
+// a separate diagnostics-only screen exposes the offline Security.framework baseline.
 
 enum VersionGate {
     enum Result {
