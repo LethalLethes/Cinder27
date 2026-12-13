@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import UIKit
 
 /// Read-only Security.framework trust diagnostics.
 ///
@@ -97,12 +98,12 @@ enum SecurityFrameworkDiagnostics {
             passed: passed,
             lines: lines,
             evidence: [
-                "systemAnchors.accepted=\(system.accepted.map(String.init(describing:)) ?? "nil")",
+                "systemAnchors.accepted=\(system.accepted.map { String(describing: $0) } ?? "nil")",
                 "systemAnchors.createStatus=\(system.createStatus)",
-                "systemAnchors.resultStatus=\(system.resultStatus.map(String.init) ?? "nil")",
-                "explicitTestAnchor.accepted=\(explicit.accepted.map(String.init(describing:)) ?? "nil")",
-                "explicitTestAnchor.anchorStatus=\(explicit.anchorStatus.map(String.init) ?? "nil")",
-                "explicitTestAnchor.resultStatus=\(explicit.resultStatus.map(String.init) ?? "nil")",
+                "systemAnchors.resultStatus=\(system.resultStatus.map { String($0) } ?? "nil")",
+                "explicitTestAnchor.accepted=\(explicit.accepted.map { String(describing: $0) } ?? "nil")",
+                "explicitTestAnchor.anchorStatus=\(explicit.anchorStatus.map { String($0) } ?? "nil")",
+                "explicitTestAnchor.resultStatus=\(explicit.resultStatus.map { String($0) } ?? "nil")",
                 "baseline=\(passed ? "PASS" : "CHECK_REQUIRED")"
             ]
         )
@@ -161,11 +162,11 @@ enum SecurityFrameworkDiagnostics {
         var lines = [
             "[\(value.label)]",
             "  createStatus=\(value.createStatus)",
-            "  networkFetchStatus=\(value.networkFetchStatus.map(String.init) ?? "not-set")",
-            "  anchorStatus=\(value.anchorStatus.map(String.init) ?? "not-applicable")",
-            "  anchorOnlyStatus=\(value.anchorOnlyStatus.map(String.init) ?? "not-applicable")",
+            "  networkFetchStatus=\(value.networkFetchStatus.map { String($0) } ?? "not-set")",
+            "  anchorStatus=\(value.anchorStatus.map { String($0) } ?? "not-applicable")",
+            "  anchorOnlyStatus=\(value.anchorOnlyStatus.map { String($0) } ?? "not-applicable")",
             "  accepted=\(value.accepted.map { $0 ? "true" : "false" } ?? "not-evaluated")",
-            "  resultStatus=\(value.resultStatus.map(String.init) ?? "not-available")",
+            "  resultStatus=\(value.resultStatus.map { String($0) } ?? "not-available")",
             "  trustResult=\(value.trustResult.map { String($0.rawValue) } ?? "not-available")"
         ]
         if let error = value.errorDescription {
