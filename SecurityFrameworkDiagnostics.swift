@@ -119,14 +119,17 @@ enum SecurityFrameworkDiagnostics {
 
     private static func sysctlString(_ name: String) -> String? {
         var size = 0
-        guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 1 else {
-            return nil
+        let sizeStatus = name.withCString { namePointer in
+            sysctlbyname(namePointer, nil, &size, nil, 0)
         }
+        guard sizeStatus == 0, size > 1 else { return nil }
 
         var bytes = [CChar](repeating: 0, count: size)
-        let status = bytes.withUnsafeMutableBufferPointer { buffer -> Int32 in
-            guard let base = buffer.baseAddress else { return -1 }
-            return sysctlbyname(name, base, &size, nil, 0)
+        let status = name.withCString { namePointer in
+            bytes.withUnsafeMutableBufferPointer { buffer -> Int32 in
+                guard let base = buffer.baseAddress else { return -1 }
+                return sysctlbyname(namePointer, base, &size, nil, 0)
+            }
         }
         guard status == 0 else { return nil }
         return String(cString: bytes)
